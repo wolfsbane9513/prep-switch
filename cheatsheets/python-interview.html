@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Python for Interviews — Cheat Sheet</title>
+<style>
+  :root {
+    --bg: #020617; --panel: #0f172a; --panel2: #1e293b; --line: #1e293b;
+    --text: #e2e8f0; --muted: #64748b; --cyan: #22d3ee; --amber: #fbbf24;
+    --emerald: #34d399; --rose: #fb7185; --violet: #a78bfa;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5; padding: 20px 14px 60px;
+  }
+  .wrap { max-width: 780px; margin: 0 auto; }
+  header { margin-bottom: 22px; }
+  h1 { font-size: 20px; margin: 0 0 4px; letter-spacing: -0.02em; }
+  .sub { color: var(--muted); font-size: 12px; font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+  .grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  @media (min-width: 640px) { .grid { grid-template-columns: 1fr 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 15px; }
+  .card.full { grid-column: 1 / -1; }
+  h2 {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--cyan); margin: 0 0 10px; font-family: ui-monospace, monospace;
+    display: flex; align-items: center; gap: 7px;
+  }
+  h2 .n { color: var(--muted); }
+  pre {
+    background: var(--bg); border: 1px solid var(--line); border-radius: 8px;
+    padding: 10px 11px; margin: 0 0 9px; overflow-x: auto;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 12px; line-height: 1.55;
+  }
+  pre:last-child { margin-bottom: 0; }
+  code { font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+  .c { color: var(--muted); } /* comment */
+  .k { color: var(--violet); } /* keyword-ish highlight */
+  .s { color: var(--emerald); } /* string */
+  .note { font-size: 11px; color: var(--muted); margin: 2px 0 9px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  td, th { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; font-family: ui-monospace, monospace; font-size: 11px; }
+  td code { color: var(--amber); }
+  .warn { border-color: rgba(251,113,133,0.3); background: rgba(251,113,133,0.07); }
+  .warn h2 { color: var(--rose); }
+  footer { margin-top: 24px; color: var(--muted); font-size: 11px; text-align: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Python for Interviews — Cheat Sheet</h1>
+    <div class="sub">keep open while solving · idioms that make LeetCode fast</div>
+  </header>
+
+  <div class="grid">
+
+    <div class="card full">
+      <h2>Complexity of the ops you'll actually use</h2>
+      <table>
+        <tr><th>Operation</th><th>Structure</th><th>Cost</th></tr>
+        <tr><td><code>x in s</code></td><td>set / dict</td><td>O(1) avg</td></tr>
+        <tr><td><code>x in lst</code></td><td>list</td><td>O(n) — avoid in loops</td></tr>
+        <tr><td><code>lst.append / pop()</code></td><td>list (end)</td><td>O(1)</td></tr>
+        <tr><td><code>lst.pop(0) / insert(0,x)</code></td><td>list (front)</td><td>O(n) — use deque</td></tr>
+        <tr><td><code>dq.appendleft / popleft</code></td><td>deque</td><td>O(1)</td></tr>
+        <tr><td><code>heappush / heappop</code></td><td>heap</td><td>O(log n)</td></tr>
+        <tr><td><code>sorted(x)</code></td><td>any</td><td>O(n log n)</td></tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>dict idioms</h2>
+      <pre><span class="c"># count without KeyError</span>
+freq = {}
+for ch in s:
+    freq[ch] = freq.get(ch, 0) + 1
+
+<span class="c"># group into lists</span>
+groups = {}
+for k, v in pairs:
+    groups.setdefault(k, []).append(v)
+
+<span class="c"># iterate</span>
+for key, val in d.items(): ...
+d.keys(); d.values()
+
+<span class="c"># comprehension + invert</span>
+sq = {x: x*x for x in nums}
+inv = {v: k for k, v in d.items()}</pre>
+    </div>
+
+    <div class="card">
+      <h2>collections.Counter</h2>
+      <pre>from collections import Counter
+c = Counter(s)              <span class="c"># {char: count}</span>
+c.most_common(2)            <span class="c"># top-2 [(el,ct),...]</span>
+c['x'] += 1                 <span class="c"># missing = 0, no error</span>
+Counter(a) - Counter(b)     <span class="c"># multiset diff</span>
+Counter(a) == Counter(b)    <span class="c"># anagram check</span></pre>
+    </div>
+
+    <div class="card">
+      <h2>collections.defaultdict</h2>
+      <pre>from collections import defaultdict
+g = defaultdict(list)       <span class="c"># graph adjacency</span>
+g[u].append(v)
+cnt = defaultdict(int)      <span class="c"># frequency</span>
+cnt[k] += 1
+seen = defaultdict(set)</pre>
+      <div class="note">Auto-creates the default on first access — no <code>if key in</code> checks.</div>
+    </div>
+
+    <div class="card">
+      <h2>heapq (min-heap)</h2>
+      <pre>import heapq
+h = []
+heapq.heappush(h, x)
+small = heapq.heappop(h)    <span class="c"># smallest</span>
+heapq.heapify(lst)          <span class="c"># O(n) in place</span>
+
+<span class="c"># MAX-heap: negate</span>
+heapq.heappush(h, -x)
+mx = -heapq.heappop(h)
+
+<span class="c"># heap of tuples: sorts by 1st, then 2nd</span>
+heapq.heappush(h, (dist, node))
+
+<span class="c"># top-k directly</span>
+heapq.nlargest(k, nums)
+heapq.nsmallest(k, nums)</pre>
+    </div>
+
+    <div class="card">
+      <h2>collections.deque</h2>
+      <pre>from collections import deque
+dq = deque()
+dq.append(x); dq.appendleft(x)
+dq.pop();     dq.popleft()   <span class="c"># both O(1)</span>
+dq.rotate(1)
+q = deque(maxlen=3)          <span class="c"># fixed window</span></pre>
+      <div class="note">The BFS queue and sliding-window workhorse.</div>
+    </div>
+
+    <div class="card">
+      <h2>Sorting</h2>
+      <pre>sorted(nums, reverse=True)
+sorted(words, key=len)
+<span class="c"># by tuple: age asc, then name asc</span>
+people.sort(key=lambda p: (p.age, p.name))
+<span class="c"># mixed order: score desc, name asc</span>
+data.sort(key=lambda x: (-x[1], x[0]))
+<span class="c"># custom comparator</span>
+from functools import cmp_to_key
+arr.sort(key=cmp_to_key(cmp))</pre>
+    </div>
+
+    <div class="card">
+      <h2>Strings</h2>
+      <pre>"".join(chars)          <span class="c"># list -> string</span>
+s.split(",")            <span class="c"># -> list</span>
+s[::-1]                 <span class="c"># reverse</span>
+ord('a')  <span class="c"># 97</span>   chr(97)  <span class="c"># 'a'</span>
+idx = ord(ch) - ord('a')  <span class="c"># 0..25</span>
+s.isalnum(); s.isdigit(); s.lower()
+<span class="c"># strings are immutable -> build a list</span>
+out = []; out.append(ch); "".join(out)</pre>
+    </div>
+
+    <div class="card">
+      <h2>Slicing</h2>
+      <pre>a[start:stop:step]
+a[:k]     <span class="c"># first k</span>
+a[-k:]    <span class="c"># last k</span>
+a[::-1]   <span class="c"># reversed</span>
+a[::2]    <span class="c"># every 2nd</span>
+a[i:j] = [] <span class="c"># delete a slice</span></pre>
+    </div>
+
+    <div class="card">
+      <h2>Looping tools</h2>
+      <pre>for i, x in enumerate(a): ...
+for x, y in zip(a, b): ...
+for x in reversed(a): ...
+for i in range(n-1, -1, -1): ...  <span class="c"># countdown</span>
+<span class="c"># parallel unpack</span>
+a, b = b, a               <span class="c"># swap, no temp</span>
+first, *rest = lst</pre>
+    </div>
+
+    <div class="card">
+      <h2>Comprehensions</h2>
+      <pre>[x*x for x in nums if x > 0]
+{x for x in nums}             <span class="c"># set</span>
+{k: v for k, v in pairs}      <span class="c"># dict</span>
+[[0]*cols for _ in range(rows)] <span class="c"># 2D grid</span>
+flat = [x for row in grid for x in row]</pre>
+    </div>
+
+    <div class="card">
+      <h2>Binary search (bisect)</h2>
+      <pre>import bisect
+i = bisect.bisect_left(a, x)   <span class="c"># first >= x</span>
+j = bisect.bisect_right(a, x)  <span class="c"># first > x</span>
+bisect.insort(a, x)            <span class="c"># insert sorted</span></pre>
+      <pre>lo, hi = 0, len(a) - 1
+while lo <= hi:
+    mid = (lo + hi) // 2
+    if a[mid] == t: return mid
+    if a[mid] < t: lo = mid + 1
+    else: hi = mid - 1</pre>
+    </div>
+
+    <div class="card">
+      <h2>Two pointers / sliding window</h2>
+      <pre><span class="c"># two pointers (sorted)</span>
+l, r = 0, len(a) - 1
+while l < r:
+    s = a[l] + a[r]
+    if s == t: return [l, r]
+    if s < t: l += 1
+    else: r -= 1</pre>
+      <pre><span class="c"># variable window</span>
+l = 0
+for r in range(len(a)):
+    <span class="c"># add a[r]</span>
+    while bad:
+        <span class="c"># remove a[l]</span>
+        l += 1
+    best = max(best, r - l + 1)</pre>
+    </div>
+
+    <div class="card">
+      <h2>Graphs — BFS / DFS</h2>
+      <pre>from collections import deque
+g = defaultdict(list)
+
+<span class="c"># BFS (shortest hops)</span>
+def bfs(start):
+    q, seen = deque([start]), {start}
+    while q:
+        node = q.popleft()
+        for nxt in g[node]:
+            if nxt not in seen:
+                seen.add(nxt); q.append(nxt)</pre>
+      <pre><span class="c"># DFS (recursion)</span>
+seen = set()
+def dfs(node):
+    if node in seen: return
+    seen.add(node)
+    for nxt in g[node]: dfs(nxt)</pre>
+    </div>
+
+    <div class="card">
+      <h2>Memoization</h2>
+      <pre>from functools import lru_cache
+
+@lru_cache(maxsize=None)
+def dp(i, j):
+    if base_case: return 0
+    return min(dp(i-1, j), dp(i, j-1)) + 1</pre>
+      <div class="note">Turns exponential recursion into top-down DP in one line. Args must be hashable (use tuples, not lists).</div>
+    </div>
+
+    <div class="card">
+      <h2>Math & numbers</h2>
+      <pre>float('inf'); float('-inf')  <span class="c"># sentinels</span>
+q, r = divmod(17, 5)         <span class="c"># (3, 2)</span>
+17 // 5   <span class="c"># 3 floor</span>   17 % 5  <span class="c"># 2</span>
+pow(2, 10, 1000)             <span class="c"># mod-pow</span>
+abs(x); min(a, b); max(nums)
+max(words, key=len)          <span class="c"># by key</span>
+sum(nums)</pre>
+      <div class="note">Python ints are unbounded — no overflow to worry about.</div>
+    </div>
+
+    <div class="card">
+      <h2>Sets & itertools</h2>
+      <pre>a & b   <span class="c"># intersection</span>
+a | b   <span class="c"># union</span>
+a - b   <span class="c"># difference</span>
+frozenset(x)  <span class="c"># hashable -> dict key</span></pre>
+      <pre>from itertools import (
+  accumulate, product, permutations,
+  combinations, groupby)
+list(accumulate([1,2,3]))    <span class="c"># [1,3,6]</span>
+list(combinations(a, 2))</pre>
+    </div>
+
+    <div class="card full warn">
+      <h2>⚠ Gotchas that cost interviews</h2>
+      <pre><span class="c"># 1. Mutable default arg — SHARED across calls</span>
+def f(x, acc=[]):   <span class="c"># BUG</span>
+def f(x, acc=None):  acc = acc or []   <span class="c"># fix</span>
+
+<span class="c"># 2. 2D grid — this makes 3 refs to ONE row</span>
+grid = [[0]*n]*m        <span class="c"># BUG</span>
+grid = [[0]*n for _ in range(m)]  <span class="c"># fix</span>
+
+<span class="c"># 3. Integer division is floor, not truncate</span>
+-7 // 2   <span class="c"># -4, not -3</span>
+
+<span class="c"># 4. Copy vs reference</span>
+b = a[:]           <span class="c"># shallow copy of list</span>
+import copy; copy.deepcopy(a)  <span class="c"># nested</span>
+
+<span class="c"># 5. Don't mutate a list while iterating it</span></pre>
+    </div>
+
+  </div>
+
+  <footer>Say the idiom out loud as you use it — that's how it sticks. Pair with NeetCode 150.</footer>
+</div>
+</body>
+</html>
